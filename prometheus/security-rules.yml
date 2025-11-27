@@ -1,0 +1,22 @@
+groups:
+  - name: security-alerts
+    rules:
+      - alert: ExcessiveLoginFailures
+        expr: increase(login_failures_total[5m]) > 15
+        for: 1m
+        labels:
+          severity: high
+        annotations:
+          summary: "High failed login attempts"
+          description: "More than 15 failed login attempts in 5 minutes."
+
+      - alert: LoginLatencySLOViolation
+        # Example: p95 login latency > 0.5s over 5m
+        # adapt to your actual metric name
+        expr: histogram_quantile(0.95, sum(rate(login_latency_seconds_bucket[5m])) by (le)) > 0.5
+        for: 2m
+        labels:
+          severity: medium
+        annotations:
+          summary: "Login latency SLO violation"
+          description: "p95 login latency above 0.5s over 5 minutes."
